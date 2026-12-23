@@ -24,6 +24,7 @@ Source and attribution: https://open-meteo.com/
 ## Failures and fixes
 | Date | What broke | How I found it | Fix |
 |---|---|---|---|
+| 2026-12-23 | Deliberate test: ran the backfill with Wi-Fi off | All 3 months failed with a DNS error and were listed at the end; stored data was unchanged | Reran when online; no retry logic yet |
 
 ## Run it
 _To be written._
