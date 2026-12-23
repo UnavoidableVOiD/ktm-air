@@ -7,3 +7,8 @@ dependencies = [
     "psycopg[binary]>=3.3.10",
     "requests>=2.34.2",
 ]
+
+[dependency-groups]
+airflow = [
+    "apache-airflow>=3.4.1",
+]
