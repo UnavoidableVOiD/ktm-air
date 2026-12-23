@@ -1,0 +1,11 @@
+name: ktm_air
+version: "1.0.0"
+config-version: 2
+profile: ktm_air
+
+model-paths: ["models"]
+
+models:
+  ktm_air:
+    staging:
+      +materialized: view

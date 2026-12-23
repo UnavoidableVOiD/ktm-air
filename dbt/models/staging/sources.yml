@@ -1,0 +1,9 @@
+# models/staging/sources.yml
+version: 2
+
+sources:
+  - name: raw
+    database: ktm_air
+    schema: raw
+    tables:
+      - name: api_responses

@@ -5,3 +5,6 @@ data/
 airflow_home/
 logs/
 .DS_Store
+target/
+dbt_packages/
+.user.yml

@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fct_air_daily
+    description: One row per Kathmandu calendar date summarizing modelled Open-Meteo air quality.
+    columns:
+      - name: observed_date
+        tests:
+          - unique
+          - not_null
+      - name: hours_count
+        tests:
+          - not_null
+          - accepted_values:
+              values: [24]
+              quote: false
+      - name: avg_pm2_5
+        tests:
+          - not_null
+      - name: max_pm2_5
+        tests:
+          - not_null
+      - name: avg_pm10
+        tests:
+          - not_null
