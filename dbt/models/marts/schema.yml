@@ -12,8 +12,9 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: [24]
-              quote: false
+              arguments:
+                values: [24]
+                quote: false
       - name: avg_pm2_5
         tests:
           - not_null

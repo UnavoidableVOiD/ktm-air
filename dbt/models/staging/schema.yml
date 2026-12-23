@@ -12,3 +12,23 @@ models:
       - name: fetched_at
         tests:
           - not_null
+
+  - name: stg_weather
+    description: One deduplicated hourly row per timestamp for Kathmandu weather (modelled Open-Meteo archive). Wind speed is in km/h.
+    columns:
+      - name: observed_at
+        tests:
+          - unique
+          - not_null
+      - name: temperature_2m
+        tests:
+          - not_null
+      - name: wind_speed_10m
+        tests:
+          - not_null
+      - name: precipitation
+        tests:
+          - not_null
+      - name: fetched_at
+        tests:
+          - not_null

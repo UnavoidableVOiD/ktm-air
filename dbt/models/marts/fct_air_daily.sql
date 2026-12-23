@@ -14,4 +14,3 @@ SELECT
     ROUND(AVG(pm10)::numeric, 2)                      AS avg_pm10
 FROM hourly
 GROUP BY 1
-ORDER BY 1
