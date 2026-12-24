@@ -8,7 +8,9 @@ So this pulls hourly air quality and weather data every day and hoard the histor
 1. Has the air been getting worse (according to the model), or are we just losing our patience faster?
 2. Can a model predict tomorrow's PM2.5 better than the classic "idk, probably the same as today"?
 
-**Status:** collection, storage, tests, dashboard and forecast work. The pipeline runs on a laptop, so it only collects while that machine is on. The public dashboard is not deployed yet.
+**Status:** collection, storage, tests, dashboard and forecast work. The pipeline runs on a laptop, so it only collects while that machine is on. The public dashboard updates only when new data files are pushed.
+
+**Live dashboard:** https://ktm.prabhat-acharya.com.np (backup: https://ktm-air-ocfv5vzqffeauhujjcmfei.streamlit.app)
 
 ![Dashboard](docs/dashboard.png)
 
