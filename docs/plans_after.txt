@@ -1,0 +1,41 @@
+== Daily averages
+Sort  (cost=117.29..121.30 rows=1602 width=22) (actual time=0.450..0.537 rows=1602 loops=1)
+  Sort Key: observed_date
+  Sort Method: quicksort  Memory: 122kB
+  Buffers: shared hit=16
+  ->  Seq Scan on fct_air_daily  (cost=0.00..32.02 rows=1602 width=22) (actual time=0.004..0.217 rows=1602 loops=1)
+        Buffers: shared hit=16
+Planning Time: 0.009 ms
+Execution Time: 0.612 ms
+
+== Hour-of-day profile
+GroupAggregate  (cost=4016.89..5362.57 rows=38448 width=80) (actual time=32.939..37.389 rows=288 loops=1)
+  Group Key: (EXTRACT(month FROM (observed_at AT TIME ZONE 'Asia/Kathmandu'::text))), (EXTRACT(hour FROM (observed_at AT TIME ZONE 'Asia/Kathmandu'::text)))
+  Buffers: shared hit=320
+  ->  Sort  (cost=4016.89..4113.01 rows=38448 width=72) (actual time=32.914..33.776 rows=38448 loops=1)
+        Sort Key: (EXTRACT(month FROM (observed_at AT TIME ZONE 'Asia/Kathmandu'::text))), (EXTRACT(hour FROM (observed_at AT TIME ZONE 'Asia/Kathmandu'::text)))
+        Sort Method: quicksort  Memory: 3026kB
+        Buffers: shared hit=320
+        ->  Seq Scan on stg_air_quality  (cost=0.00..1088.96 rows=38448 width=72) (actual time=0.008..16.821 rows=38448 loops=1)
+              Buffers: shared hit=320
+Planning Time: 0.037 ms
+Execution Time: 37.413 ms
+
+== Daily rainfall
+HashAggregate  (cost=1152.96..1729.68 rows=38448 width=12) (actual time=12.673..12.891 rows=1602 loops=1)
+  Group Key: ((observed_at AT TIME ZONE 'Asia/Kathmandu'::text))::date
+  Batches: 1  Memory Usage: 1681kB
+  Buffers: shared hit=384
+  ->  Seq Scan on stg_weather  (cost=0.00..960.72 rows=38448 width=12) (actual time=0.006..9.878 rows=38448 loops=1)
+        Buffers: shared hit=384
+Planning Time: 0.036 ms
+Execution Time: 12.946 ms
+
+== Last 7 days, hourly
+Index Scan using "7df74ae042c1429c0d2b187f593dfb7b" on stg_air_quality  (cost=0.29..12.20 rows=166 width=16) (actual time=0.002..0.010 rows=168 loops=1)
+  Index Cond: (observed_at >= '2026-12-17 00:00:00+05:45'::timestamp with time zone)
+  Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.006 ms
+Execution Time: 0.014 ms

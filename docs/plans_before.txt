@@ -1,0 +1,104 @@
+== Daily averages
+Subquery Scan on fct_air_daily  (cost=1082.42..1088.17 rows=100 width=100) (actual time=1351.606..1356.014 rows=1602 loops=1)
+  Buffers: shared hit=234693
+  ->  GroupAggregate  (cost=1082.42..1087.17 rows=100 width=108) (actual time=1351.606..1355.951 rows=1602 loops=1)
+        Group Key: (((stg_air_quality.observed_at AT TIME ZONE 'Asia/Kathmandu'::text))::date)
+        Buffers: shared hit=234693
+        ->  Sort  (cost=1082.42..1082.67 rows=100 width=20) (actual time=1351.591..1352.299 rows=38448 loops=1)
+              Sort Key: (((stg_air_quality.observed_at AT TIME ZONE 'Asia/Kathmandu'::text))::date)
+              Sort Method: quicksort  Memory: 3038kB
+              Buffers: shared hit=234693
+              ->  Subquery Scan on stg_air_quality  (cost=1037.10..1079.10 rows=100 width=20) (actual time=1340.081..1350.092 rows=38448 loops=1)
+                    Buffers: shared hit=234693
+                    ->  Unique  (cost=1037.10..1077.60 rows=100 width=40) (actual time=1340.077..1342.576 rows=38448 loops=1)
+                          Buffers: shared hit=234693
+                          ->  Sort  (cost=1037.10..1057.35 rows=8100 width=40) (actual time=1340.077..1340.802 rows=38472 loops=1)
+                                Sort Key: (((t.ts)::timestamp without time zone AT TIME ZONE 'Asia/Kathmandu'::text)), api_responses.fetched_at DESC, api_responses.id DESC
+                                Sort Method: quicksort  Memory: 3333kB
+                                Buffers: shared hit=234693
+                                ->  Nested Loop  (cost=0.01..511.26 rows=8100 width=40) (actual time=0.105..1337.495 rows=38472 loops=1)
+                                      Buffers: shared hit=234693
+                                      ->  Seq Scan on api_responses  (cost=0.00..5.00 rows=81 width=48) (actual time=0.009..0.056 rows=55 loops=1)
+                                            Filter: (source = 'open_meteo_air'::text)
+                                            Rows Removed by Filter: 55
+                                            Buffers: shared hit=3
+                                      ->  Function Scan on jsonb_array_elements_text t  (cost=0.01..1.01 rows=100 width=40) (actual time=0.051..0.081 rows=699 loops=55)
+                                            Buffers: shared hit=162
+Planning Time: 0.150 ms
+Execution Time: 1356.069 ms
+
+== Hour-of-day profile
+GroupAggregate  (cost=941.17..944.67 rows=100 width=80) (actual time=707.237..711.413 rows=288 loops=1)
+  Group Key: (EXTRACT(month FROM (stg_air_quality.observed_at AT TIME ZONE 'Asia/Kathmandu'::text))), (EXTRACT(hour FROM (stg_air_quality.observed_at AT TIME ZONE 'Asia/Kathmandu'::text)))
+  Buffers: shared hit=117429
+  ->  Sort  (cost=941.17..941.42 rows=100 width=72) (actual time=707.219..707.997 rows=38448 loops=1)
+        Sort Key: (EXTRACT(month FROM (stg_air_quality.observed_at AT TIME ZONE 'Asia/Kathmandu'::text))), (EXTRACT(hour FROM (stg_air_quality.observed_at AT TIME ZONE 'Asia/Kathmandu'::text)))
+        Sort Method: quicksort  Memory: 3026kB
+        Buffers: shared hit=117429
+        ->  Subquery Scan on stg_air_quality  (cost=895.35..937.85 rows=100 width=72) (actual time=674.070..692.858 rows=38448 loops=1)
+              Buffers: shared hit=117429
+              ->  Unique  (cost=895.35..935.85 rows=100 width=40) (actual time=674.066..676.698 rows=38448 loops=1)
+                    Buffers: shared hit=117429
+                    ->  Sort  (cost=895.35..915.60 rows=8100 width=40) (actual time=674.066..674.808 rows=38472 loops=1)
+                          Sort Key: (((t.ts)::timestamp without time zone AT TIME ZONE 'Asia/Kathmandu'::text)), api_responses.fetched_at DESC, api_responses.id DESC
+                          Sort Method: quicksort  Memory: 3169kB
+                          Buffers: shared hit=117429
+                          ->  Nested Loop  (cost=0.01..369.51 rows=8100 width=40) (actual time=0.078..671.617 rows=38472 loops=1)
+                                Buffers: shared hit=117429
+                                ->  Seq Scan on api_responses  (cost=0.00..5.00 rows=81 width=48) (actual time=0.005..0.017 rows=55 loops=1)
+                                      Filter: (source = 'open_meteo_air'::text)
+                                      Rows Removed by Filter: 55
+                                      Buffers: shared hit=3
+                                ->  Function Scan on jsonb_array_elements_text t  (cost=0.01..1.01 rows=100 width=40) (actual time=0.048..0.070 rows=699 loops=55)
+                                      Buffers: shared hit=162
+Planning Time: 0.099 ms
+Execution Time: 711.440 ms
+
+== Daily rainfall
+GroupAggregate  (cost=916.26..918.51 rows=100 width=12) (actual time=831.584..837.050 rows=1602 loops=1)
+  Group Key: (((stg_weather.observed_at AT TIME ZONE 'Asia/Kathmandu'::text))::date)
+  Buffers: shared hit=128580
+  ->  Sort  (cost=916.26..916.51 rows=100 width=12) (actual time=831.577..833.437 rows=38448 loops=1)
+        Sort Key: (((stg_weather.observed_at AT TIME ZONE 'Asia/Kathmandu'::text))::date)
+        Sort Method: quicksort  Memory: 2738kB
+        Buffers: shared hit=128580
+        ->  Subquery Scan on stg_weather  (cost=871.94..912.94 rows=100 width=12) (actual time=810.797..829.392 rows=38448 loops=1)
+              Buffers: shared hit=128580
+              ->  Unique  (cost=871.94..911.44 rows=100 width=48) (actual time=810.791..815.307 rows=38448 loops=1)
+                    Buffers: shared hit=128580
+                    ->  Sort  (cost=871.94..891.69 rows=7900 width=48) (actual time=810.790..811.764 rows=38472 loops=1)
+                          Sort Key: (((t.ts)::timestamp without time zone AT TIME ZONE 'Asia/Kathmandu'::text)), api_responses.fetched_at DESC, api_responses.id DESC
+                          Sort Method: quicksort  Memory: 3169kB
+                          Buffers: shared hit=128580
+                          ->  Nested Loop  (cost=0.01..360.51 rows=7900 width=48) (actual time=0.089..807.507 rows=38472 loops=1)
+                                Buffers: shared hit=128580
+                                ->  Seq Scan on api_responses  (cost=0.00..5.00 rows=79 width=48) (actual time=0.006..0.040 rows=55 loops=1)
+                                      Filter: (source = 'open_meteo_weather'::text)
+                                      Rows Removed by Filter: 55
+                                      Buffers: shared hit=3
+                                ->  Function Scan on jsonb_array_elements_text t  (cost=0.01..1.01 rows=100 width=40) (actual time=0.055..0.084 rows=699 loops=55)
+                                      Buffers: shared hit=177
+Planning Time: 0.092 ms
+Execution Time: 837.184 ms
+
+== Last 7 days, hourly
+Subquery Scan on stg_air_quality  (cost=412.71..426.41 rows=33 width=16) (actual time=16.303..16.322 rows=168 loops=1)
+  Buffers: shared hit=741
+  ->  Unique  (cost=412.71..426.08 rows=33 width=40) (actual time=16.303..16.315 rows=168 loops=1)
+        Buffers: shared hit=741
+        ->  Sort  (cost=412.71..419.40 rows=2673 width=40) (actual time=16.303..16.306 rows=192 loops=1)
+              Sort Key: (((t.ts)::timestamp without time zone AT TIME ZONE 'Asia/Kathmandu'::text)), api_responses.fetched_at DESC, api_responses.id DESC
+              Sort Method: quicksort  Memory: 34kB
+              Buffers: shared hit=741
+              ->  Nested Loop  (cost=0.01..260.56 rows=2673 width=40) (actual time=14.334..16.289 rows=192 loops=1)
+                    Buffers: shared hit=741
+                    ->  Seq Scan on api_responses  (cost=0.00..5.00 rows=81 width=48) (actual time=0.002..0.009 rows=55 loops=1)
+                          Filter: (source = 'open_meteo_air'::text)
+                          Rows Removed by Filter: 55
+                          Buffers: shared hit=3
+                    ->  Function Scan on jsonb_array_elements_text t  (cost=0.01..2.01 rows=33 width=40) (actual time=0.259..0.261 rows=3 loops=55)
+                          Filter: (((ts)::timestamp without time zone AT TIME ZONE 'Asia/Kathmandu'::text) >= '2026-12-17 00:00:00+05:45'::timestamp with time zone)
+                          Rows Removed by Filter: 696
+                          Buffers: shared hit=162
+Planning Time: 0.049 ms
+Execution Time: 16.331 ms

@@ -1,14 +1,14 @@
-import os
+import json
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import psycopg
 import streamlit as st
 
 st.set_page_config(page_title="Kathmandu Air Quality", layout="wide")
 
-DATABASE_URL = os.getenv("DATABASE_URL", "dbname=ktm_air")
+DATA_DIR = Path(__file__).resolve().parent / "published"
 
 WHO_LIMIT = 15
 NEPAL_LIMIT = 40
@@ -22,35 +22,10 @@ SEASONS = {
 }
 SEASON_ORDER = ["Winter", "Pre-monsoon", "Monsoon", "Post-monsoon"]
 
-DAILY_SQL = """
-    SELECT observed_date, avg_pm2_5::float8, max_pm2_5::float8, avg_pm10::float8
-    FROM analytics.fct_air_daily
-    ORDER BY observed_date
-"""
-
-HOURLY_SQL = """
-    SELECT
-        EXTRACT(MONTH FROM observed_at AT TIME ZONE 'Asia/Kathmandu')::int AS month,
-        EXTRACT(HOUR FROM observed_at AT TIME ZONE 'Asia/Kathmandu')::int AS hour,
-        AVG(pm2_5) AS pm2_5,
-        COUNT(*) AS n
-    FROM analytics.stg_air_quality
-    GROUP BY 1, 2
-"""
-
-RAIN_SQL = """
-    SELECT (observed_at AT TIME ZONE 'Asia/Kathmandu')::date AS observed_date,
-           SUM(precipitation) AS rain_mm
-    FROM analytics.stg_weather
-    GROUP BY 1
-"""
-
-
 @st.cache_data(ttl=300)
-def query(sql: str) -> pd.DataFrame:
-    with psycopg.connect(DATABASE_URL) as conn, conn.cursor() as cur:
-        cur.execute(sql)
-        return pd.DataFrame(cur.fetchall(), columns=[c.name for c in cur.description])
+def load(name: str) -> pd.DataFrame:
+    """Read one exported file (see scripts/export_data.py)."""
+    return pd.read_csv(DATA_DIR / f"{name}.csv")
 
 
 def category(value: float) -> tuple[str, str]:
@@ -71,9 +46,9 @@ def add_limits(fig: go.Figure) -> None:
     fig.add_hline(y=NEPAL_LIMIT, line_dash="dash", line_color=RED, annotation_text="Nepal 40")
 
 
-daily = query(DAILY_SQL)
+daily = load("daily")
 if daily.empty:
-    st.warning("No data found in analytics.fct_air_daily.")
+    st.warning("No data found. Run scripts/export_data.py first.")
     st.stop()
 daily["observed_date"] = pd.to_datetime(daily["observed_date"])
 daily["year"] = daily["observed_date"].dt.year
@@ -122,6 +97,26 @@ d.metric(
     border=True,
 )
 
+# ── Forecast ──────────────────────────────────────────────────────────────────
+forecast_file = DATA_DIR / "forecast.json"
+if forecast_file.exists():
+    f = json.loads(forecast_file.read_text(encoding="utf-8"))
+    model_mae, base_mae = f["model_scores"]["mae"], f["baseline_scores"]["mae"]
+    st.subheader("Next-day forecast")
+    left, right = st.columns([1, 2])
+    left.metric(
+        f"PM2.5 for {pd.to_datetime(f['forecast_for']):%d %B %Y}",
+        f"{f['forecast_pm2_5']:.1f} µg/m³",
+        border=True,
+    )
+    right.markdown(
+        f"Made from data up to **{pd.to_datetime(f['data_up_to']):%d %B}**. "
+        f"Tested on {f['test_days']} recent days, the model was off by **{model_mae}** µg/m³ on average, "
+        f"against **{base_mae}** for simply saying \"same as the day before\".\n\n"
+        f"It picked the right side of Nepal's limit on {f['model_scores']['limit_accuracy']}% of days, "
+        f"against {f['baseline_scores']['limit_accuracy']}% for the simple rule."
+    )
+
 # ── Calendar ──────────────────────────────────────────────────────────────────
 st.subheader("Every day, coloured by limit")
 years = sorted(daily["year"].unique(), reverse=True)
@@ -163,7 +158,7 @@ left, right = st.columns(2)
 # ── Time of day ───────────────────────────────────────────────────────────────
 with left:
     st.subheader("Which hours are worst?")
-    hourly = query(HOURLY_SQL)
+    hourly = load("hourly_profile")
     hourly["season"] = hourly["month"].map(SEASONS)
     hourly["total"] = hourly["pm2_5"] * hourly["n"]
     profile = hourly.groupby(["season", "hour"], as_index=False)[["total", "n"]].sum()
@@ -183,7 +178,7 @@ with left:
 # ── Rain ──────────────────────────────────────────────────────────────────────
 with right:
     st.subheader("Rainy days against dry days")
-    rain = query(RAIN_SQL)
+    rain = load("rain")
     rain["observed_date"] = pd.to_datetime(rain["observed_date"])
     merged = daily.merge(rain, on="observed_date")
     merged["season"] = merged["month"].map(SEASONS)

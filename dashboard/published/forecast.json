@@ -1,0 +1,23 @@
+{
+  "model": "Ridge regression",
+  "cv_mae": {
+    "Ridge regression": 5.62,
+    "Random forest": 5.63
+  },
+  "data_up_to": "2026-12-23",
+  "forecast_for": "2026-12-24",
+  "forecast_pm2_5": 66.1,
+  "test_from": "2025-12-24",
+  "test_to": "2026-12-23",
+  "test_days": 365,
+  "model_scores": {
+    "mae": 6.64,
+    "rmse": 8.83,
+    "limit_accuracy": 90.4
+  },
+  "baseline_scores": {
+    "mae": 6.93,
+    "rmse": 9.35,
+    "limit_accuracy": 90.7
+  }
+}

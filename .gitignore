@@ -9,3 +9,4 @@ target/
 dbt_packages/
 .user.yml
 .airflow/
+.streamlit/secrets.toml

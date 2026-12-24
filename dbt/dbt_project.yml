@@ -7,5 +7,10 @@ model-paths: ["models"]
 
 models:
   ktm_air:
+    # Tables, not views: a view unpacks every JSON response again on each read.
     staging:
-      +materialized: view
+      +materialized: table
+      +post-hook: "ANALYZE {{ this }}"
+    marts:
+      +materialized: table
+      +post-hook: "ANALYZE {{ this }}"

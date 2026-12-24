@@ -1,3 +1,5 @@
+{{ config(indexes=[{'columns': ['observed_at'], 'unique': True}]) }}
+
 WITH raw_air AS (
     SELECT
         id,
